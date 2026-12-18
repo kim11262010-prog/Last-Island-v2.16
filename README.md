@@ -71,3 +71,16 @@ GitHub 저장소의 `README.md`, `client.js`, `server.js`, `index.html`, `packag
 - 미니맵 다시 그리기 빈도를 약 2Hz로 낮춰 CPU 작업량을 줄였습니다.
 - 클라이언트 스크립트 캐시 버전을 2.22.4로 갱신했습니다.
 - 네트워크 이동 동기화, 조작 입력, 게임 규칙은 변경하지 않았습니다.
+
+
+## v2.22.5 오류 수정 및 안정성 점검
+- 렌더링 루프에서 `t`를 선언하기 전에 바람 애니메이션 갱신 조건이 `t`를 참조하던 Temporal Dead Zone 오류를 수정했습니다. 이 오류는 게임이 시작된 직후 프레임 루프에서 ReferenceError를 일으킬 수 있었습니다.
+- 프레임 시작 시각을 루프 시작 부분에서 한 번만 읽어 HUD, 네트워크 이동 전송, 바람 및 원거리 애니메이션 타이밍에서 공유하도록 변경했습니다.
+- 이전 버전에서 발생한 CHAR_* 재질 선언, iPad 터치 카메라 방향 수정은 유지했습니다.
+- client.js 캐시 버전을 2.22.5로 갱신했습니다.
+
+
+## v2.22.6 — Lobby redesign
+- Rebuilt the lobby presentation as a cinematic deployment terminal with responsive desktop/tablet/mobile layouts.
+- Preserved the existing lobby element IDs and matchmaking controls so the client-side room flow remains connected.
+- Updated the client script cache version to prevent stale lobby assets after deployment.

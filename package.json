@@ -1,8 +1,8 @@
 {
   "name": "last-island-survival",
-  "version": "2.22.4",
+  "version": "2.22.6",
   "private": true,
-  "description": "Minor stability fixes and lower-cost iPad rendering updates",
+  "description": "Cinematic responsive lobby redesign; gameplay and matchmaking preserved",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
