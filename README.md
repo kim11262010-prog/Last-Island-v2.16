@@ -29,3 +29,8 @@ GitHub 저장소의 `README.md`, `client.js`, `server.js`, `index.html`, `packag
 - 방에 입장하는 즉시 서버가 전달한 전체 명단을 표시하도록 수정했습니다.
 - 나무를 2단 구형 수관에서 여러 겹의 불규칙한 수관으로 바꾸고 가지 분기를 추가했습니다.
 - 바위 메시를 더 세밀한 다면체로 바꿔 실루엣이 덜 각지고 자연스럽게 보이도록 조정했습니다.
+
+
+## v2.22.1
+- Fixed startup HUD initialization: the FPS label no longer reads the animation loop FPS value before it exists.
+- Added a version query to the client script URL to avoid browsers reusing a stale cached client bundle.

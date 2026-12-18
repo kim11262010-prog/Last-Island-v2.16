@@ -1,8 +1,8 @@
 {
   "name": "last-island-survival",
-  "version": "2.22.0",
+  "version": "2.22.1",
   "private": true,
-  "description": "Live room participant roster and more natural tree and rock geometry",
+  "description": "Startup initialization fix and cache-busted client script",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
