@@ -1,8 +1,8 @@
 {
   "name": "last-island-survival",
-  "version": "2.22.1",
+  "version": "2.22.2",
   "private": true,
-  "description": "Startup initialization fix and cache-busted client script",
+  "description": "Startup fix with declared character detail materials and preflight validation",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

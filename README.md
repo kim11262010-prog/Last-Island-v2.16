@@ -34,3 +34,16 @@ GitHub 저장소의 `README.md`, `client.js`, `server.js`, `index.html`, `packag
 ## v2.22.1
 - Fixed startup HUD initialization: the FPS label no longer reads the animation loop FPS value before it exists.
 - Added a version query to the client script URL to avoid browsers reusing a stale cached client bundle.
+
+
+## v2.22.2 시작 오류 수정 및 추가 점검
+- 캐릭터 생성 코드에서 사용하지만 선언되지 않았던 `CHAR_METAL`, `CHAR_DARK`, `CHAR_LENS`, `CHAR_ACCENT`, `CHAR_GLOVE` 재질을 모듈 최상위에 명시적으로 선언했습니다.
+- 게임 시작 직전에 캐릭터 재질과 필수 화면 요소가 존재하는지 확인하는 사전 검사를 추가했습니다. 누락이 있으면 원인을 구체적으로 표시합니다.
+- `client.js`의 캐시 버전을 2.22.2로 변경해 이전 JavaScript 파일 재사용을 방지합니다.
+- 기존 1인칭 캐릭터 외형, 방 참가 코드, 참가자 목록, 자연환경 및 게임 기능은 유지합니다.
+
+
+## 추가 정적 검사 (v2.22.2)
+- `client.js`의 모든 `CHAR_*` 재질 이름이 정확히 한 번 선언되고 캐릭터 생성 함수보다 먼저 초기화되는지 확인했습니다.
+- `index.html`의 ID와 클라이언트 DOM 조회 참조를 대조해 누락/중복이 없는지 검사했습니다.
+- ES 모듈 구문과 서버 구문 검사를 수행했습니다. TypeScript의 미선언 식별자 진단(TS2304/TS2552)도 확인했습니다.
