@@ -1,8 +1,8 @@
 {
   "name": "last-island-survival",
-  "version": "2.23.0",
+  "version": "2.23.3",
   "private": true,
-  "description": "Improved iPad rendering resolution with gentler adaptive quality and lighter animated water",
+  "description": "Fixed and validated game startup checks; improved realistic forest bark, fern ground cover, and wildflower detail",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
