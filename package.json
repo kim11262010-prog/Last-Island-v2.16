@@ -1,8 +1,8 @@
 {
   "name": "last-island-survival",
-  "version": "2.22.7",
+  "version": "2.23.0",
   "private": true,
-  "description": "iPad camera drag direction corrected; validated touch movement and look input",
+  "description": "Improved iPad rendering resolution with gentler adaptive quality and lighter animated water",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
