@@ -1,0 +1,14 @@
+{
+  "name": "last-island-survival",
+  "version": "2.16.0",
+  "private": true,
+  "description": "High-fidelity rendering with spatial frustum culling, detailed cached shadows and adaptive resolution",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "three": "0.160.0",
+    "ws": "^8.18.0"
+  }
+}
