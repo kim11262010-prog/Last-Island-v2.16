@@ -1,8 +1,8 @@
 {
   "name": "last-island-survival",
-  "version": "2.19.0",
+  "version": "2.22.0",
   "private": true,
-  "description": "Aggressive performance optimization for smoother gameplay",
+  "description": "Live room participant roster and more natural tree and rock geometry",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
