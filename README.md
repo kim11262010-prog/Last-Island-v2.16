@@ -84,3 +84,11 @@ GitHub 저장소의 `README.md`, `client.js`, `server.js`, `index.html`, `packag
 - Rebuilt the lobby presentation as a cinematic deployment terminal with responsive desktop/tablet/mobile layouts.
 - Preserved the existing lobby element IDs and matchmaking controls so the client-side room flow remains connected.
 - Updated the client script cache version to prevent stale lobby assets after deployment.
+
+
+## v2.22.7 — iPad 터치 시점 방향 수정
+- 카메라의 실제 lookAt 방향과 일치하도록 화면 드래그 좌우 입력 부호를 수정했습니다. 손가락 오른쪽 이동은 시점 오른쪽 회전입니다.
+- 화면 드래그 상하 입력 부호를 수정했습니다. 손가락 위쪽 이동은 시점 위쪽 회전입니다.
+- Pointer Events 및 구형 Touch Events fallback 두 경로에 동일한 수정 적용.
+- 이동 조이스틱의 전후좌우 매핑은 정상 방향으로 확인되어 변경하지 않았습니다.
+- client.js 캐시 버전을 2.22.7로 갱신했습니다.

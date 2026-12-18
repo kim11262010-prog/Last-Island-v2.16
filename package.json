@@ -1,8 +1,8 @@
 {
   "name": "last-island-survival",
-  "version": "2.22.6",
+  "version": "2.22.7",
   "private": true,
-  "description": "Cinematic responsive lobby redesign; gameplay and matchmaking preserved",
+  "description": "iPad camera drag direction corrected; validated touch movement and look input",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
