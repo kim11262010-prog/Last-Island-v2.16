@@ -1,8 +1,8 @@
 {
   "name": "last-island-survival",
-  "version": "2.16.0",
+  "version": "2.17.0",
   "private": true,
-  "description": "High-fidelity rendering with spatial frustum culling, detailed cached shadows and adaptive resolution",
+  "description": "Expanded 2.25x island, richer biomes, spatial culling, cached shadows and adaptive resolution",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

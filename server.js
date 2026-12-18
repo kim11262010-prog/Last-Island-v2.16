@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { WebSocketServer } = require('ws');
 const { randomUUID, randomInt } = require('crypto');
-const PORT = process.env.PORT || 8080, ROOT = __dirname, MAX_PLAYERS = 10, LIMIT = 118;
+const PORT = process.env.PORT || 8080, ROOT = __dirname, MAX_PLAYERS = 10, LIMIT = 177;
 const rooms = new Map(), now = () => Date.now();
 const mime = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json'};
 const server = http.createServer((req,res) => {
@@ -19,7 +19,7 @@ const roster = r=>[...r.players.values()].map(p=>({id:p.id,name:p.name,host:!p.i
 const players = r=>[...r.players.values()].map(p=>({id:p.id,name:p.name,x:p.x,y:p.y,z:p.z,yaw:p.yaw,hp:p.hp,alive:p.alive,landed:p.landed,isBot:!!p.isBot,weapon:p.inventory?.weapon||null,weaponRarity:p.inventory?.weaponRarity||null}));
 const snapshot = r=>({type:'state',players:players(r),zone:r.zone,phase:r.phase,endsAt:r.endsAt,dropEndsAt:r.dropEndsAt,boxes:r.boxes||[]});
 
-const HOUSE_SPECS=[[-62,-48,10,9,.08],[-48,-42,9,8,-.05],[-33,-54,11,8,.10],[-55,-65,9,10,-.10],[48,36,10,9,.08],[63,45,9,8,-.08],[77,31,10,8,.04],[56,19,9,9,.12],[5,70,10,8,-.10],[18,82,9,8,.06],[32,70,11,9,-.04]];
+const MAP_SCALE=1.5, HOUSE_SPECS=[[-62,-48,10,9,.08],[-48,-42,9,8,-.05],[-33,-54,11,8,.10],[-55,-65,9,10,-.10],[48,36,10,9,.08],[63,45,9,8,-.08],[77,31,10,8,.04],[56,19,9,9,.12],[5,70,10,8,-.10],[18,82,9,8,.06],[32,70,11,9,-.04],[80,-70,9,8,.06],[-84,20,9,8,-.08],[-8,-88,11,8,.05]].map(([x,z,w,d,r])=>[x*MAP_SCALE,z*MAP_SCALE,w*MAP_SCALE,d*MAP_SCALE,r]);
 function houseWallBoxes(){const boxes=[],t=.48,door=1.65;for(const [cx,cz,w,d,rot] of HOUSE_SPECS){const add=(lx,lz,bw,bd)=>{const c=Math.cos(rot),si=Math.sin(rot);boxes.push({x:cx+lx*c+lz*si,z:cz-lx*si+lz*c,w:bw,d:bd,rot});};const side=(w-door)/2;add(-w/2+t/2,0,t,d+.1);add(w/2-t/2,0,t,d+.1);add(0,-d/2+t/2,w,t);add(-(door/2+side/2),d/2-t/2,side,t);add(door/2+side/2,d/2-t/2,side,t);}return boxes;}
 const HOUSE_WALLS=houseWallBoxes();
 function resolveBuildingCollision(x,z,radius=.46){let px=x,pz=z;for(let pass=0;pass<3;pass++)for(const b of HOUSE_WALLS){const dx=px-b.x,dz=pz-b.z,c=Math.cos(b.rot),si=Math.sin(b.rot),lx=dx*c-dz*si,lz=dx*si+dz*c,hx=b.w/2,hz=b.d/2,qx=Math.max(-hx,Math.min(hx,lx)),qz=Math.max(-hz,Math.min(hz,lz)),ex=lx-qx,ez=lz-qz,dist=Math.hypot(ex,ez);if(dist<radius){let nx,nz,depth;if(dist>1e-5){nx=ex/dist;nz=ez/dist;depth=radius-dist;}else{const ax=hx-Math.abs(lx),az=hz-Math.abs(lz);if(ax<az){nx=lx>=0?1:-1;nz=0;depth=radius+ax;}else{nx=0;nz=lz>=0?1:-1;depth=radius+az;}}const nlx=lx+nx*depth,nlz=lz+nz*depth;px=b.x+nlx*c+nlz*si;pz=b.z-nlx*si+nlz*c;}}
@@ -27,7 +27,7 @@ function resolveBuildingCollision(x,z,radius=.46){let px=x,pz=z;for(let pass=0;p
 function insideHouse(x,z){for(const [cx,cz,w,d,rot] of HOUSE_SPECS){const dx=x-cx,dz=z-cz,c=Math.cos(rot),si=Math.sin(rot),lx=dx*c-dz*si,lz=dx*si+dz*c;if(Math.abs(lx)<w/2-1.1&&Math.abs(lz)<d/2-1.1)return true;}return false;}
 function wallBlocksShot(x1,z1,x2,z2){const steps=Math.max(8,Math.ceil(Math.hypot(x2-x1,z2-z1)/1.1));for(let i=1;i<steps;i++){const t=i/steps,x=x1+(x2-x1)*t,z=z1+(z2-z1)*t;for(const b of HOUSE_WALLS){const dx=x-b.x,dz=z-b.z,c=Math.cos(b.rot),si=Math.sin(b.rot),lx=dx*c-dz*si,lz=dx*si+dz*c;if(Math.abs(lx)<b.w/2&&Math.abs(lz)<b.d/2)return true;}}return false;}
 
-const BOX_SPOTS=[[-90,-20],[-88,35],[-78,-55],[-70,68],[-55,-76],[-52,-8],[-45,48],[-35,88],[-25,-90],[-18,-48],[-8,15],[-6,70],[8,-82],[15,45],[24,94],[28,-28],[35,18],[42,-68],[50,56],[58,-12],[60,76],[72,-48],[80,20],[88,-15],[84,45],[-86,-45],[-82,8],[-50,82],[4,95],[95,0]];
+const BOX_SPOTS=[[-90,-20],[-88,35],[-78,-55],[-70,68],[-55,-76],[-52,-8],[-45,48],[-35,88],[-25,-90],[-18,-48],[-8,15],[-6,70],[8,-82],[15,45],[24,94],[28,-28],[35,18],[42,-68],[50,56],[58,-12],[60,76],[72,-48],[80,20],[88,-15],[84,45],[-86,-45],[-82,8],[-50,82],[4,95],[95,0],[105,62],[-108,-72],[112,-96],[-118,95],[0,112]].map(([x,z])=>{const d=Math.hypot(x,z),k=d>102?102/d:1;return [x*k*MAP_SCALE,z*k*MAP_SCALE];});
 const RARITIES={common:{label:'일반',mult:1,color:0xb7c0c5,weight:42},uncommon:{label:'고급',mult:1.2,color:0x54d47a,weight:28},rare:{label:'희귀',mult:1.45,color:0x49a7ff,weight:17},epic:{label:'영웅',mult:1.75,color:0xb36aff,weight:9},legendary:{label:'전설',mult:2.15,color:0xffb52e,weight:4}};
 const WEAPONS={pistol:{name:'권총',damage:22,range:48,rate:420,ammo:12},machinepistol:{name:'기관권총',damage:15,range:38,rate:95,ammo:24},smg:{name:'기관단총',damage:17,range:52,rate:82,ammo:32},shotgun:{name:'펌프액션 산탄총',damage:48,range:23,rate:850,ammo:6},autoshotgun:{name:'자동 산탄총',damage:34,range:25,rate:390,ammo:8},rifle:{name:'돌격소총',damage:19,range:78,rate:135,ammo:30},carbine:{name:'카빈 소총',damage:21,range:72,rate:170,ammo:30},battlerifle:{name:'전투소총',damage:29,range:88,rate:245,ammo:20},lmg:{name:'경기관총',damage:18,range:82,rate:105,ammo:60},dmr:{name:'지정사수소총',damage:43,range:105,rate:480,ammo:12},sniper:{name:'볼트액션 저격총',damage:72,range:110,rate:1150,ammo:5},semisniper:{name:'반자동 저격총',damage:55,range:115,rate:620,ammo:10}};
 function rollRarity(){let n=Math.random()*100;for(const [k,v] of Object.entries(RARITIES)){n-=v.weight;if(n<=0)return k;}return 'common';}
@@ -51,7 +51,7 @@ function giveLoot(p,boxRarity=null,guaranteedWeapon=false){const inv=p.inventory
  const ammo=Math.round(18*tier.mult);if(!canCarry(inv,ammo*ITEM_WEIGHT.ammo))return `가방 무게 초과! ${weightSummary(inv).weight}/${bagCapacity(inv)}kg`;inv.ammo+=ammo;return `${tier.label} 탄약 +${ammo}`;
 }
 function makeRoomCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code;do{code=Array.from({length:6},()=>chars[randomInt(chars.length)]).join('');}while([...rooms.values()].some(r=>r.code===code));return code;}
-function createRoom(capacity=10){const id=randomUUID(),r={id,code:makeRoomCode(),capacity:Math.max(2,Math.min(MAX_PLAYERS,Number(capacity)||10)),players:new Map(),phase:'waiting',zone:{x:0,z:0,r:104},dropEndsAt:0,endsAt:0,lastTick:now(),botTick:0,boxes:[]};rooms.set(id,r);return r;}
+function createRoom(capacity=10){const id=randomUUID(),r={id,code:makeRoomCode(),capacity:Math.max(2,Math.min(MAX_PLAYERS,Number(capacity)||10)),players:new Map(),phase:'waiting',zone:{x:0,z:0,r:156},dropEndsAt:0,endsAt:0,lastTick:now(),botTick:0,boxes:[]};rooms.set(id,r);return r;}
 function finish(r){if(r.phase==='finished')return;r.phase='finished';const alive=[...r.players.values()].filter(p=>p.alive);const ranking=[...r.players.values()].sort((a,b)=>Number(b.alive)-Number(a.alive)||b.hp-a.hp||(a.joinedAt||0)-(b.joinedAt||0)).map((p,i)=>({id:p.id,name:p.name,rank:i+1,alive:p.alive,hp:p.hp,isBot:!!p.isBot}));broadcast(r,{type:'finished',winner:alive.sort((a,b)=>b.hp-a.hp)[0]?.name||null,ranking});}
 function checkFinish(r){if(r.phase==='survival'&&[...r.players.values()].filter(p=>p.alive).length<=1)finish(r);}
 function leave(ws){if(!ws.roomId)return;const r=rooms.get(ws.roomId);ws.roomId=null;if(!r)return;const p=r.players.get(ws.playerId);if(p){r.players.delete(p.id);broadcast(r,{type:'left',id:p.id,name:p.name});}if(!r.players.size){rooms.delete(r.id);return;}broadcast(r,{type:'roster',players:roster(r)});checkFinish(r);}
@@ -62,19 +62,19 @@ function start(r){
   const names=['Ranger','Viper','Falcon','Wolf','Echo','Nova','Ghost','Raven','Blaze'];
   let n=0;while(r.players.size<r.capacity){const id=`BOT-${r.id}-${n+1}`;r.players.set(id,{id,ws:null,name:`${names[n%names.length]}-${n+1}`,isBot:true,x:0,y:0,z:0,yaw:0,hp:100,alive:true,landed:false,joinedAt:now()+n,botThink:0,botTargetX:0,botTargetZ:0,aggression:.25+Math.random()*.45});n++;}
  }
- r.phase='drop';const t=now();r.dropEndsAt=t+16000;r.endsAt=t+226000;r.lastTick=t;r.botTick=t;r.zone={x:0,z:0,r:104};
+ r.phase='drop';const t=now();r.dropEndsAt=t+16000;r.endsAt=t+226000;r.lastTick=t;r.botTick=t;r.zone={x:0,z:0,r:156};
  // Give every human and AI a distinct, randomized aerial drop point across the island.
  const used=[];const spawnPoints=[...r.players.values()];
  for(let i=0;i<spawnPoints.length;i++){
   const p=spawnPoints[i];let x=0,z=0,ok=false;
   for(let attempt=0;attempt<180;attempt++){
-   const a=Math.random()*Math.PI*2,rad=54+Math.random()*43;
+   const a=Math.random()*Math.PI*2,rad=81+Math.random()*64.5;
    x=Math.cos(a)*rad;z=Math.sin(a)*rad;
-   if(Math.abs(x)>112||Math.abs(z)>112||insideHouse(x,z))continue;
+   if(Math.abs(x)>168||Math.abs(z)>168||insideHouse(x,z))continue;
    const safe=resolveBuildingCollision(x,z,.6);if(Math.hypot(safe.x-x,safe.z-z)>.01)continue;
    if(used.every(q=>Math.hypot(q.x-x,q.z-z)>=19)){ok=true;break;}
   }
-  if(!ok){const a=(i/Math.max(1,spawnPoints.length))*Math.PI*2;x=Math.cos(a)*102;z=Math.sin(a)*102;const safe=resolveBuildingCollision(x,z,.6);x=safe.x;z=safe.z;}
+  if(!ok){const a=(i/Math.max(1,spawnPoints.length))*Math.PI*2;x=Math.cos(a)*153;z=Math.sin(a)*153;const safe=resolveBuildingCollision(x,z,.6);x=safe.x;z=safe.z;}
   used.push({x,z});p.x=x;p.y=82+Math.random()*16;p.z=z;p.yaw=Math.atan2(-x,-z);p.hp=100;p.alive=true;p.landed=false;p.inventory=newInventory();p.openedBoxes=0;p.lastShot=0;if(p.ws)send(p.ws,inventoryMsg(p));
  }
  r.boxes=BOX_SPOTS.map((v,i)=>({id:`${r.id}-CRATE-${i}`,x:v[0],z:v[1],opened:false,rarity:rollRarity()}));broadcast(r,{type:'started',state:snapshot(r)});
@@ -111,5 +111,5 @@ setInterval(()=>{for(const r of rooms.values()){if(r.phase==='drop'&&now()>=r.dr
    }
    broadcast(r,{type:'bot_positions',players:[...r.players.values()].filter(p=>p.isBot).map(p=>({id:p.id,name:p.name,x:p.x,y:p.y,z:p.z,yaw:p.yaw,hp:p.hp,alive:p.alive,landed:p.landed,weapon:p.inventory?.weapon||null,weaponRarity:p.inventory?.weaponRarity||null}))});
   }
-  const elapsed=now()-r.dropEndsAt,rad=Math.max(18,104-Math.max(0,elapsed)/2600);r.zone={x:0,z:0,r:rad};if(now()-r.lastTick>=1000){r.lastTick=now();for(const p of r.players.values()){if(!p.alive)continue;if(Math.hypot(p.x,p.z)>rad){p.hp=Math.max(0,p.hp-7);if(!p.hp){p.alive=false;broadcast(r,{type:'eliminated',id:p.id,name:p.name,reason:'안전 구역 이탈'});}}}broadcast(r,{type:'health',players:players(r)});checkFinish(r);}broadcast(r,{type:'zone',zone:r.zone});if(now()>r.endsAt)finish(r);}},250);
+  const elapsed=now()-r.dropEndsAt,rad=Math.max(27,156-Math.max(0,elapsed)/2600);r.zone={x:0,z:0,r:rad};if(now()-r.lastTick>=1000){r.lastTick=now();for(const p of r.players.values()){if(!p.alive)continue;if(Math.hypot(p.x,p.z)>rad){p.hp=Math.max(0,p.hp-7);if(!p.hp){p.alive=false;broadcast(r,{type:'eliminated',id:p.id,name:p.name,reason:'안전 구역 이탈'});}}}broadcast(r,{type:'health',players:players(r)});checkFinish(r);}broadcast(r,{type:'zone',zone:r.zone});if(now()>r.endsAt)finish(r);}},250);
 server.listen(PORT,()=>{console.log(`LAST ISLAND server listening on ${PORT} (open access)`);});
