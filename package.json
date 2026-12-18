@@ -1,8 +1,8 @@
 {
   "name": "last-island-survival",
-  "version": "2.22.2",
+  "version": "2.22.4",
   "private": true,
-  "description": "Startup fix with declared character detail materials and preflight validation",
+  "description": "Minor stability fixes and lower-cost iPad rendering updates",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
